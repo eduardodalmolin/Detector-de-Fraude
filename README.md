@@ -81,46 +81,96 @@ Os resultados indicam que o Random Forest foi o modelo com melhor capacidade de 
 
 **Observação:** o experimento independente utiliza menos dados para treinamento (60%, contra 80% no OOF). Portanto, diferenças entre os resultados não devem ser atribuídas exclusivamente à metodologia de validação.
 
-_Adicionar aqui `results/pr_curves.png` e um GIF do dashboard em `images/`._
+### Resultados visuais — Experimento OOF
+
+A imagem abaixo reúne as métricas dos modelos, as matrizes de confusão e as curvas Precision-Recall obtidas no experimento com validação cruzada.
+
+![Resultados do experimento OOF](images/experimento_oof.png)
+
+### Resultados visuais — Experimento independente
+
+A imagem abaixo apresenta os mesmos indicadores para o experimento independente, permitindo comparar os resultados entre as duas estratégias de avaliação.
+
+![Resultados do experimento independente](images/experimento_independente.png)
+
+## Dashboard Interativo
+
+O projeto possui um dashboard desenvolvido em **Python e Streamlit**, que permite visualizar os resultados dos modelos de detecção de fraude e realizar testes com novas transações.
+
+### Comparação dos modelos
+
+A primeira aba apresenta os resultados dos três algoritmos implementados:
+
+- Logistic Regression;
+- Random Forest;
+- Isolation Forest.
+
+São disponibilizados os seguintes recursos:
+
+- Comparação das métricas Precision, Recall, F1-score, PR-AUC e ROC-AUC;
+- Matrizes de confusão;
+- Curvas Precision-Recall;
+- Seleção entre os experimentos de validação cruzada OOF e avaliação independente.
+
+### Sobre o projeto
+
+A segunda aba apresenta informações sobre o objetivo do projeto, o problema de detecção de fraudes e a solução desenvolvida.
+
+### Testar novas transações
+
+A terceira aba permite utilizar o melhor modelo treinado para classificar novas transações.
+
+Funcionalidades disponíveis:
+
+- Upload de arquivos CSV;
+- Visualização prévia dos dados carregados;
+- Identificação de possíveis transações fraudulentas;
+- Exibição da probabilidade de fraude ou pontuação de anomalia;
+- Contabilização de transações suspeitas e normais;
+- Exportação dos resultados em CSV;
+- Avaliação das previsões por Precision, Recall, F1-score e matriz de confusão quando o arquivo contém a coluna `Class`.
+
+A coluna `Class`, quando fornecida, é utilizada somente para avaliar as previsões, não sendo incluída entre as variáveis de entrada do modelo.
 
 ## 🚀 Como rodar
 
+### 1. Clonar o repositório
+
 ```bash
-# 1. Clonar e entrar
-git clone https://github.com/SEU_USUARIO/fraud-detection.git
-cd fraud-detection
+git clone -b integrante-5-dashboard https://github.com/LuizRochaDCJ/Detector-de-Fraude.git
+cd Detector-de-Fraude
+```
 
-# 2. Ambiente virtual e dependências
+### 2. Criar o ambiente virtual e instalar as dependências
+
+No Windows:
+
+```powershell
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-# 3. Baixar o dataset para data/creditcard.csv (veja data/README.md)
-
-# 4. Treinar e comparar os modelos
-python -m src.train              # use --fast para um teste rápido com subamostra
-                                 # use --independent para executar a avaliação com calibração independente
-
-# 6. Abrir o dashboard
-streamlit run app.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## 🗂️ Estrutura
+### 3. Disponibilizar o dataset
 
+Baixe o dataset e salve como `data/creditcard.csv`.
+
+Consulte as instruções em `data/README.md`.
+
+### 4. Treinar e comparar os modelos
+
+```powershell
+.\.venv\Scripts\python.exe -m src.train
 ```
-fraud-detection/
-├── app.py                 # Dashboard Streamlit
-├── src/
-│   ├── data.py            # carga e divisão dos dados
-│   ├── models.py          # modelos (adicione novos em get_models)
-│   ├── evaluate.py        # métricas e gráficos
-│   └── train.py           # pipeline de treino/validação
-├── notebooks/             # análise exploratória
-├── data/                  # dataset (não versionado)
-├── models/                # modelo treinado (não versionado)
-├── results/               # métricas e gráficos gerados
-└── images/                # imagens para o README
+
+Para uma execução rápida com subamostra, utilize `--fast`. Para executar a avaliação independente, utilize `--independent`.
+
+### 5. Executar o dashboard
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
+
+O Streamlit disponibilizará o dashboard no navegador, permitindo consultar os resultados dos experimentos e testar novas transações.
 
 ## ✅ Roadmap
 
@@ -129,7 +179,7 @@ fraud-detection/
 - [ ] Testar SMOTE / undersampling (`imbalanced-learn`)
 - [ ] Ajuste de hiperparâmetros (`GridSearchCV` ou `RandomizedSearchCV`)
 - [ ] Adicionar um 4º modelo (ex.: Gradient Boosting)
-- [ ] Preencher a tabela de resultados e gráficos neste README
+- [X] Preencher a tabela de resultados e gráficos neste README
 - [ ] Gravar GIF do dashboard
 - [ ] Relatório e apresentação final
 

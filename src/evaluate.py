@@ -25,6 +25,26 @@ def compute_metrics(y_true, y_score, threshold: float = 0.5) -> dict:
         "roc_auc": roc_auc_score(y_true, y_score),
     }
 
+
+def compute_confusion_metrics(y_true, y_score, threshold: float = 0.5):
+    from sklearn.metrics import confusion_matrix
+
+    y_pred = (np.asarray(y_score) >= threshold).astype(int)
+
+    tn, fp, fn, tp = confusion_matrix(
+        y_true,
+        y_pred,
+        labels=[0, 1],
+    ).ravel()
+
+    return {
+        "true_negatives": int(tn),
+        "false_positives": int(fp),
+        "false_negatives": int(fn),
+        "true_positives": int(tp),
+    }
+
+
 def find_best_threshold(y_true, y_score):
     precision, recall, thresholds = precision_recall_curve(y_true, y_score)
 
@@ -52,16 +72,44 @@ def plot_confusion(y_true, y_score, title, path, threshold: float = 0.5):
     plt.close(fig)
 
 
+
 def plot_pr_curves(y_true, scores: dict, path):
-    fig, ax = plt.subplots(figsize=(6, 4.5))
+    fig, ax = plt.subplots(figsize=(8, 6))
+
+    fraud_rate = np.mean(y_true)
+
     for name, s in scores.items():
-        p, r, _ = precision_recall_curve(y_true, s)
-        ax.plot(r, p, label=f"{name} (AP={average_precision_score(y_true, s):.3f})")
-    ax.set_xlabel("Recall")
-    ax.set_ylabel("Precision")
-    ax.set_title("Curva Precision-Recall (conjunto de teste)")
-    ax.legend()
-    ax.grid(alpha=0.3)
+        precision, recall, _ = precision_recall_curve(y_true, s)
+        ap = average_precision_score(y_true, s)
+
+        ax.plot(
+            recall,
+            precision,
+            linewidth=2,
+            label=f"{name} (AP = {ap:.4f})",
+        )
+
+    ax.axhline(
+        y=fraud_rate,
+        linestyle="--",
+        linewidth=1.5,
+        color="gray",
+        label=f"Referência aleatória ({fraud_rate:.4f})",
+    )
+
+    ax.set_xlabel("Recall", fontsize=11)
+    ax.set_ylabel("Precision", fontsize=11)
+    ax.set_title(
+        "Curva Precision-Recall — Conjunto de Teste",
+        fontsize=13,
+        fontweight="bold",
+    )
+
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1.02)
+    ax.grid(alpha=0.2)
+    ax.legend(loc="best", fontsize=9)
+
     fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=180, bbox_inches="tight")
     plt.close(fig)
